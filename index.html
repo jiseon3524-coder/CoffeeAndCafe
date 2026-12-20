@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, user-scalable=no">
+<title>Coffee&amp;&amp;Cafe!</title>
+<link rel="icon" href="favicon.ico">
+<style>
+  html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #2a1c14; }
+  #wrap { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+  #unity-canvas { background: #2a1c14; display: block; outline: none; }
+  #loading { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+             color: #fbebd3; font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; gap: 18px; }
+  #loading h1 { margin: 0; font-size: 44px; letter-spacing: 1px; color: #fff4e0; text-shadow: 0 4px 0 #4a2a18; }
+  #loading h1 span { color: #f07f98; }
+  #bar { width: 320px; height: 14px; border-radius: 7px; background: #4a2a18; overflow: hidden; border: 2px solid #fbebd3; }
+  #fill { width: 0%; height: 100%; background: linear-gradient(90deg, #f4c98e, #f07f98); transition: width .2s; }
+  #msg { font-size: 15px; opacity: .85; }
+  #fs { position: absolute; right: 12px; bottom: 12px; padding: 6px 12px; border-radius: 8px; border: 0; cursor: pointer;
+        background: rgba(251,235,211,.85); color: #4a2a18; font: 14px "Malgun Gothic", sans-serif; display: none; }
+</style>
+</head>
+<body>
+<div id="wrap"><canvas id="unity-canvas" tabindex="-1"></canvas></div>
+<div id="loading">
+  <h1>Coffee<span>&amp;&amp;</span>Cafe!</h1>
+  <div id="bar"><div id="fill"></div></div>
+  <div id="msg">게임 불러오는 중…</div>
+</div>
+<button id="fs">⛶ 전체화면</button>
+<script src="Build/WebGL.loader.js"></script>
+<script>
+(function () {
+  var canvas = document.getElementById('unity-canvas');
+  var fill = document.getElementById('fill'), msg = document.getElementById('msg');
+  function fit() {
+    var w = window.innerWidth, h = window.innerHeight;
+    if (w / h > 16 / 9) w = Math.round(h * 16 / 9); else h = Math.round(w * 9 / 16);
+    canvas.style.width = w + 'px'; canvas.style.height = h + 'px';
+  }
+  window.addEventListener('resize', fit); fit();
+  createUnityInstance(canvas, {
+    dataUrl: 'Build/WebGL.data.unityweb', frameworkUrl: 'Build/WebGL.framework.js.unityweb', codeUrl: 'Build/WebGL.wasm.unityweb',
+    streamingAssetsUrl: 'StreamingAssets',
+    companyName: 'DefaultCompany', productName: 'Coffee&&Cafe!', productVersion: '1.0',
+    showBanner: function (m, type) { if (type === 'error') console.error(m); else console.warn(m); }
+  }, function (p) { fill.style.width = (100 * p) + '%'; }).then(function (unity) {
+    document.getElementById('loading').style.display = 'none';
+    var fs = document.getElementById('fs');
+    fs.style.display = 'block';
+    fs.onclick = function () { unity.SetFullscreen(1); };
+    canvas.focus();
+  }).catch(function (e) { msg.textContent = '불러오기 실패: ' + e; console.error(e); });
+})();
+</script>
+</body>
+</html>
