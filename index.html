@@ -43,7 +43,9 @@
     dataUrl: 'Build/WebGL.data.unityweb', frameworkUrl: 'Build/WebGL.framework.js.unityweb', codeUrl: 'Build/WebGL.wasm.unityweb',
     streamingAssetsUrl: 'StreamingAssets',
     companyName: 'DefaultCompany', productName: 'Coffee&&Cafe!', productVersion: '1.0',
-    showBanner: function (m, type) { if (type === 'error') console.error(m); else console.warn(m); }
+    showBanner: function (m, type) { if (type === 'error') console.error(m); else console.warn(m); },
+    // 데스크톱 브라우저에서 기울기 센서 권한 요청이 거절되며 나는 오류는 게임과 무관하므로 알림창을 띄우지 않는다
+    errorHandler: function (err, url, line) { return /not granted/i.test(String(err)); }
   }, function (p) { fill.style.width = (100 * p) + '%'; }).then(function (unity) {
     document.getElementById('loading').style.display = 'none';
     var fs = document.getElementById('fs');
